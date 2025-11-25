@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 
@@ -18,6 +19,8 @@ async function bootstrap() {
   console.log('  GET  http://localhost:3000/');
   console.log('  GET  http://localhost:3000/hello/YourName');
   console.log('  POST http://localhost:3000/greet');
+  console.log('  GET  http://localhost:3000/users');
+  console.log('  POST http://localhost:3000/users');
 }
 
 // Start the application

@@ -14,19 +14,20 @@ NestJS is a framework for building server-side applications with Node.js. Think 
 
 ```bash
 npm install
-```
-
-## 🚀 Running the App
-
 ```bash
-# Development mode (auto-restarts on changes)
-npm run start:dev
+# run migrations (applies all pending migrations)
+# Note: the npm scripts preload ts-node so the TypeORM CLI can load TypeScript files
+npm run migration:run
 
-# Production mode
-npm run build
-npm run start:prod
+# revert the last migration
+npm run migration:revert
+
+# create a new blank migration file (edit it or generate with typeorm)
+npm run migration:create -- NameOfYourMigration
+
+# generate a migration based on entity changes
+npm run migration:generate -- NameOfYourMigration
 ```
-
 The server will start at `http://localhost:3000`
 
 ## 🧪 Try the Endpoints
@@ -129,12 +130,62 @@ Those `@` symbols are decorators. They add functionality to classes and methods:
 ```
 minimal-nestjs/
 ├── src/
-│   ├── main.ts           # Application entry point
-│   ├── app.module.ts     # Root module
-│   ├── app.controller.ts # Controller (handles HTTP)
-│   └── app.service.ts    # Service (business logic)
+│   ├── main.ts                # Application entry point
+│   ├── app.module.ts          # Root module (wires TypeORM)
+│   ├── app.controller.ts      # Controller (handles HTTP)
+│   ├── app.service.ts         # Service (business logic)
+│   ├── data-source.ts         # TypeORM data source for CLI & migrations
++│   ├── entities/              # TypeORM entities
+│   │   └── user.entity.ts
+│   ├── migrations/            # TypeORM migrations
+│   │   └── 0001-CreateUsers.ts
+│   └── users/                 # Users module (controller + service)
 ├── package.json
 └── tsconfig.json
+```
+
+## 🗄️ Database & Migrations (sqlite + TypeORM)
+
+This project uses sqlite for simplicity (a single file DB). Instead of using
+automatic schema sync, we demonstrate how to use explicit migrations so students
+can learn the process of evolving a schema safely.
+
+Files you may use or inspect:
+- `src/data-source.ts` — TypeORM DataSource used by the CLI to run migrations
+- `src/migrations/*` — migration files (we included `0001-CreateUsers.ts`)
+- `db/database.sqlite` — the sqlite file that will be created after running
+  migrations (it is under `.gitignore` by default in many projects; not here).
+
+Common migration commands (worked examples):
+
+```bash
+# install deps
+npm install
+
+# run migrations (applies all pending migrations)
+npm run migration:run
+
+# revert the last migration
+npm run migration:revert
+
+# create a new blank migration file (edit it or generate with typeorm)
+npm run migration:create -- NameOfYourMigration
+
+# generate a migration based on entity changes
+npm run migration:generate -- NameOfYourMigration
+```
+
+Note: The commands use the TypeORM CLI and the `src/data-source.ts` configuration.
+
+### Try the Users endpoints (after running migrations)
+
+```bash
+# create a user
+curl -X POST http://localhost:3000/users -H 'Content-Type: application/json' \
+  -d '{"name":"Alice","email":"alice@example.com"}'
+
+# list users
+curl http://localhost:3000/users
 ```
 
 ## 🎓 Learning Path
